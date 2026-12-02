@@ -1,5 +1,6 @@
 # PayFair — Everyday Solana Payments & Plain-English Token Safety
 
+> **Live Demo**: https://payfair-solana-262249810904.us-central1.run.app  
 > **Superteam × CoinGecko "Long Tail" Hackathon — Consumer Apps Track**  
 > Market prices, multi-currency FX rates, and Solana DEX pool liquidity: **Data by CoinGecko API**
 
