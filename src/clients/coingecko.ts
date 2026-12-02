@@ -282,7 +282,7 @@ export async function fetchTokenMarketSnapshot(
           volume_usd?: { h24?: string | number };
         };
       };
-    }>(tokenUrl, headers),
+    }>(tokenUrl, headers).catch(() => ({ data: undefined })),
     fetchJsonWithRetry<{ data?: RawPoolItem[] }>(poolsUrl, headers),
   ]);
 
@@ -294,6 +294,7 @@ export async function fetchTokenMarketSnapshot(
 
   const preset = POPULAR_SOLANA_TOKENS.find((t) => t.mint === mint);
   const topPool = cleanPools[0] ?? parsedPools[0] ?? null;
+  const poolBaseSymbol = topPool?.name ? topPool.name.split("/")[0]?.trim() : undefined;
 
   let priceUsd = Number(attr.price_usd ?? 0) || topPool?.priceUsd || 0;
   if (mint === USDC_MINT && (!Number.isFinite(priceUsd) || priceUsd <= 0)) {
@@ -311,8 +312,8 @@ export async function fetchTokenMarketSnapshot(
 
   return setCached(cacheKey, {
     mint,
-    symbol: preset?.symbol ?? attr.symbol ?? "UNKNOWN",
-    name: preset?.name ?? attr.name ?? attr.symbol ?? "Unknown Solana Token",
+    symbol: preset?.symbol ?? attr.symbol ?? poolBaseSymbol ?? "UNKNOWN",
+    name: preset?.name ?? attr.name ?? attr.symbol ?? poolBaseSymbol ?? "Unknown Solana Token",
     priceUsd,
     fdvUsd: attr.fdv_usd ? Number(attr.fdv_usd) || null : null,
     marketCapUsd: attr.market_cap_usd ? Number(attr.market_cap_usd) || null : null,
