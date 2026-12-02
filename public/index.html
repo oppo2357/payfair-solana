@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PayFair — Everyday Solana Payments &amp; Plain-English Token Safety</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <img src="/icon.svg" alt="PayFair" class="brand-icon" />
+          <div>
+            <div class="brand-name">PayFair</div>
+            <div class="brand-sub">Solana Pay &amp; Plain-English Token Check</div>
+          </div>
+        </div>
+        <nav class="mode-switch" role="tablist" aria-label="PayFair Modes">
+          <button id="tab-pay" class="mode-btn active" role="tab" aria-selected="true" data-mode="pay">
+            Pay Any Token
+          </button>
+          <button id="tab-check" class="mode-btn" role="tab" aria-selected="false" data-mode="check">
+            Before You Buy
+          </button>
+        </nav>
+        <div class="topbar-right">
+          <a
+            class="cg-pill"
+            href="https://www.coingecko.com/en/api"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Data by CoinGecko API
+          </a>
+          <button id="open-key-btn" class="ghost-btn" type="button" title="Optional CoinGecko Analyst/Pro API Key">
+            API Key
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- MODE 1: PAY ANY TOKEN -->
+      <section id="panel-pay" class="mode-panel active">
+        <div class="hero-intro">
+          <h1>Price in your local currency. Accept any liquid Solana token.</h1>
+          <p>
+            Enter a bill in EUR, GBP, JPY, PHP, NGN, or USD. PayFair quotes the live rate, checks Solana pool liquidity
+            so you don't lose value to slippage, and generates a scannable Solana Pay QR &amp; Blink.
+          </p>
+        </div>
+
+        <div class="checkout-grid">
+          <!-- Left: Simple Merchant Form -->
+          <div class="card form-card">
+            <div class="card-head">
+              <h2>Create Payment Request</h2>
+              <span class="fx-stamp" id="fx-stamp">Loading live rates...</span>
+            </div>
+
+            <form id="quote-form" class="pay-form">
+              <div class="field-row two-col">
+                <label class="field">
+                  <span>Bill Amount</span>
+                  <input id="fiat-amount" type="number" step="0.01" min="0.01" value="18.50" required />
+                </label>
+                <label class="field">
+                  <span>Local Currency</span>
+                  <select id="fiat-currency">
+                    <option value="EUR" selected>EUR (€) — Euro</option>
+                    <option value="USD">USD ($) — US Dollar</option>
+                    <option value="GBP">GBP (£) — British Pound</option>
+                    <option value="JPY">JPY (¥) — Japanese Yen</option>
+                    <option value="CAD">CAD (CA$) — Canadian Dollar</option>
+                    <option value="AUD">AUD (A$) — Australian Dollar</option>
+                    <option value="MYR">MYR (RM) — Malaysian Ringgit</option>
+                    <option value="NGN">NGN (₦) — Nigerian Naira</option>
+                    <option value="PHP">PHP (₱) — Philippine Peso</option>
+                    <option value="SGD">SGD (S$) — Singapore Dollar</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field">
+                <span>Customer Pays With</span>
+                <div class="token-chips" id="token-chips"></div>
+                <input
+                  id="custom-token"
+                  type="text"
+                  placeholder="Or paste any Solana token symbol / mint address"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="field-row two-col">
+                <label class="field">
+                  <span>Shop / Business Name</span>
+                  <input id="merchant-label" type="text" value="Café Sol Berlin" maxlength="64" />
+                </label>
+                <label class="field">
+                  <span>Order Note</span>
+                  <input id="payment-memo" type="text" value="Flat white & croissant" maxlength="80" />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Merchant Solana Wallet (receives payment)</span>
+                <input
+                  id="recipient-wallet"
+                  class="mono-input"
+                  type="text"
+                  value="vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg"
+                  required
+                />
+              </label>
+
+              <div class="form-actions">
+                <button id="quote-submit-btn" type="submit" class="primary-btn full-btn">
+                  Update Live Quote &amp; QR
+                </button>
+                <div class="preset-row">
+                  <button id="preset-tokyo-btn" type="button" class="secondary-btn">Try ¥2,800 in BONK</button>
+                  <button id="preset-manila-btn" type="button" class="secondary-btn">Try ₱1,200 in JUP</button>
+                </div>
+              </div>
+              <p id="quote-error" class="inline-error hidden"></p>
+            </form>
+
+            <!-- Compact Live Receipt Verifier -->
+            <div class="receipt-box">
+              <div class="receipt-title">Already paid? Verify receipt on Solana Mainnet</div>
+              <form id="receipt-form" class="receipt-form">
+                <input
+                  id="receipt-sig"
+                  class="mono-input"
+                  type="text"
+                  placeholder="Paste Solana transaction signature..."
+                  autocomplete="off"
+                />
+                <button type="submit" class="secondary-btn">Verify</button>
+              </form>
+              <div id="receipt-result" class="receipt-result hidden"></div>
+            </div>
+          </div>
+
+          <!-- Right: Live Scannable Customer Checkout Card -->
+          <div class="card quote-card" id="quote-output">
+            <div class="quote-loading" id="quote-loading">Fetching live CoinGecko FX &amp; Solana liquidity...</div>
+
+            <div id="quote-ready" class="hidden">
+              <div class="readiness-banner" id="readiness-banner">
+                <span class="readiness-dot" id="readiness-badge">READY</span>
+                <div>
+                  <div class="readiness-title" id="readiness-title">Ready to pay</div>
+                  <div class="readiness-detail" id="readiness-detail"></div>
+                </div>
+              </div>
+
+              <div class="amount-hero">
+                <div class="amount-label">Customer sends</div>
+                <div class="amount-big" id="quote-token-amount">—</div>
+                <div class="amount-sub" id="quote-fiat-breakdown">—</div>
+              </div>
+
+              <div class="qr-stage">
+                <div class="qr-frame" id="qr-container"></div>
+                <div class="qr-caption">Scan with Phantom, Solflare, or any Solana Pay wallet</div>
+              </div>
+
+              <dl class="quote-facts">
+                <div>
+                  <dt>Merchant Settlement Value</dt>
+                  <dd id="fact-usdc">—</dd>
+                </div>
+                <div>
+                  <dt>Live FX Rate (CoinGecko)</dt>
+                  <dd id="fact-fx">—</dd>
+                </div>
+                <div>
+                  <dt>Estimated Swap Slippage</dt>
+                  <dd id="fact-impact">—</dd>
+                </div>
+                <div>
+                  <dt>Clean Solana Pool Depth</dt>
+                  <dd id="fact-liquidity">—</dd>
+                </div>
+                <div>
+                  <dt>Merchant Wallet Check</dt>
+                  <dd id="fact-wallet">—</dd>
+                </div>
+              </dl>
+
+              <div class="share-actions">
+                <button id="copy-uri-btn" type="button" class="primary-btn full-btn">
+                  Copy Solana Pay Link
+                </button>
+                <button id="copy-blink-btn" type="button" class="secondary-btn full-btn">
+                  Copy Blink Action URL
+                </button>
+              </div>
+              <div class="card-foot">
+                <span id="quote-source">Data by CoinGecko API</span>
+                <span id="quote-expiry">Live quote</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 2: BEFORE YOU BUY (PLAIN-ENGLISH SAFETY CHECK) -->
+      <section id="panel-check" class="mode-panel">
+        <div class="hero-intro">
+          <h1>Check any Solana token in plain English — before you buy.</h1>
+          <p>
+            No jargon or 20-indicator charts. Paste a token name or Solana mint address to see if the creator can print
+            more tokens, freeze wallets, or if there's enough real cash in the pool to sell back.
+          </p>
+        </div>
+
+        <div class="card search-card">
+          <form id="safety-form" class="safety-form">
+            <input
+              id="safety-query"
+              type="text"
+              placeholder="Enter token symbol (e.g. JUP, BONK, WIF) or paste any Solana mint address..."
+              value="JUP"
+              required
+            />
+            <button id="safety-submit-btn" type="submit" class="primary-btn">Check Token</button>
+          </form>
+
+          <div class="sample-bar">
+            <span class="sample-label">Quick check:</span>
+            <button type="button" class="chip-btn" data-check="JUP">JUP</button>
+            <button type="button" class="chip-btn" data-check="BONK">BONK</button>
+            <button type="button" class="chip-btn" data-check="WIF">WIF</button>
+            <button type="button" class="chip-btn" data-check="SOL">SOL</button>
+            <span class="sample-divider">Freshly launched on Solana:</span>
+            <span id="fresh-launch-chips" class="fresh-chips"></span>
+          </div>
+          <p id="safety-error" class="inline-error hidden"></p>
+        </div>
+
+        <div id="safety-loading" class="card loading-card hidden">
+          Checking Solana Mainnet authorities and CoinGecko pool liquidity...
+        </div>
+
+        <div id="safety-report" class="safety-grid hidden">
+          <!-- Left: Verdict & 5 Plain-English Q&As -->
+          <div class="card verdict-card">
+            <div class="verdict-top" id="verdict-banner">
+              <div>
+                <div class="verdict-kicker" id="safety-token-meta">—</div>
+                <h2 class="verdict-heading" id="safety-verdict-title">—</h2>
+                <p class="verdict-summary" id="safety-verdict-summary"></p>
+              </div>
+              <div class="score-ring">
+                <div class="score-num" id="safety-score">—</div>
+                <div class="score-sub">/ 100</div>
+              </div>
+            </div>
+
+            <div class="qa-list" id="safety-checks"></div>
+
+            <div class="card-foot">
+              <span id="safety-source">Data by CoinGecko API + Solana Mainnet RPC</span>
+              <div class="ext-links">
+                <a id="link-solscan" href="#" target="_blank" rel="noopener noreferrer">View on Solscan</a>
+                <a id="link-gecko" href="#" target="_blank" rel="noopener noreferrer">View on GeckoTerminal</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Cost to Buy & Key Market Facts -->
+          <div class="side-stack">
+            <div class="card">
+              <div class="card-head">
+                <h3>What It Costs to Buy Right Now</h3>
+                <span class="muted-tag">Est. spread</span>
+              </div>
+              <p class="small-note">
+                Estimated price impact if you swap into <strong id="cost-symbol">this token</strong> right now based on
+                verified Solana DEX pool depth.
+              </p>
+              <div class="cost-rows" id="buy-costs"></div>
+              <div class="card-foot">
+                <span>Data by CoinGecko API</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Market Snapshot</h3>
+                <span class="muted-tag" id="snap-dex">Solana DEX</span>
+              </div>
+              <dl class="quote-facts compact">
+                <div>
+                  <dt>Live Price</dt>
+                  <dd id="snap-price">—</dd>
+                </div>
+                <div>
+                  <dt>24h Change</dt>
+                  <dd id="snap-change">—</dd>
+                </div>
+                <div>
+                  <dt>Verified Pool Cash</dt>
+                  <dd id="snap-liq">—</dd>
+                </div>
+                <div>
+                  <dt>24h Trading Volume</dt>
+                  <dd id="snap-vol">—</dd>
+                </div>
+                <div>
+                  <dt>24h Buys / Sells</dt>
+                  <dd id="snap-tx">—</dd>
+                </div>
+                <div>
+                  <dt>Pool Age</dt>
+                  <dd id="snap-age">—</dd>
+                </div>
+              </dl>
+              <button id="use-in-pay-btn" type="button" class="secondary-btn full-btn mt-12">
+                Quote a Solana Pay Checkout with this Token
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>PayFair — Everyday Solana Payments &amp; Plain-English Token Safety</span>
+        <span>
+          Market prices, FX rates &amp; Solana pool liquidity:
+          <strong>Data by CoinGecko API</strong> · Onchain checks via Solana Mainnet RPC
+        </span>
+      </div>
+    </footer>
+
+    <!-- Session-only Optional CoinGecko API Key Modal -->
+    <div id="key-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="key-modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="key-modal-title">Optional CoinGecko Pro / Analyst API Key</h3>
+          <button id="close-key-btn" type="button" class="ghost-btn">Close</button>
+        </div>
+        <p class="small-note">
+          PayFair works out of the box using CoinGecko's public API. If you have a CoinGecko Analyst or Pro key, enter
+          it below for higher rate limits. It stays only in your browser session memory and is never saved to disk.
+        </p>
+        <input
+          id="cg-key-input"
+          class="mono-input"
+          type="password"
+          placeholder="CG-xxxxxxxxxxxxxxxxxxxxxxxx"
+          autocomplete="off"
+        />
+        <div class="modal-actions">
+          <button id="save-key-btn" type="button" class="primary-btn">Use for This Session</button>
+          <button id="clear-key-btn" type="button" class="secondary-btn">Clear Key</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
